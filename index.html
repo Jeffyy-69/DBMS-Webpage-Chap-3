@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mastering SQL: Complete Interactive Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-hover: #1f6feb;
+      --text: #c9d1d9;
+      --heading: #f0f6fc;
+      --success: #2ea043;
+      --danger: #f85149;
+      --code-bg: #0b0e14;
+      --lock-overlay: rgba(13, 17, 23, 0.92);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 0 1rem 4rem;
+    }
+
+    header {
+      max-width: 900px;
+      margin: 2.5rem auto 1.5rem;
+      text-align: center;
+    }
+
+    h1 {
+      color: var(--heading);
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      font-size: 1.05rem;
+      color: #8b949e;
+    }
+
+    .progress-bar-container {
+      max-width: 900px;
+      margin: 1.5rem auto 2.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: linear-gradient(90deg, #1f6feb, #58a6ff);
+      border-radius: 999px;
+      width: 12.5%;
+      transition: width 0.4s ease;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .module-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .module-card.locked {
+      filter: grayscale(85%);
+      pointer-events: none;
+      user-select: none;
+      min-height: 280px;
+    }
+
+    .lock-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: var(--lock-overlay);
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 10;
+    }
+
+    .module-card.locked .lock-overlay {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .lock-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      color: var(--heading);
+      font-size: 1.45rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+
+    h3 {
+      color: var(--accent);
+      font-size: 1.15rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    ul, ol {
+      margin-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    li { margin-bottom: 0.35rem; }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      color: #e6edf3;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      background: rgba(110, 118, 129, 0.2);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: #f0883e;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: rgba(88, 166, 255, 0.08);
+      padding: 0.85rem 1.2rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    /* Quiz Styling */
+    .quiz-section {
+      margin-top: 2rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .quiz-title {
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .quiz-opt {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.05);
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      min-height: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Database Systems: SQL Masterclass</h1>
+    <p>Complete course curriculum based on Chapter 3: Introduction to SQL</p>
+  </header>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="container">
+
+    <section class="module-card" id="module-1">
+      <h2>1. Overview & SQL Data Definition (DDL)</h2>
+      <p>SQL is split into multiple parts including Data Manipulation Language (DML), Data Definition Language (DDL), Integrity, View definition, Transaction control, Embedded SQL, and Authorization.</p>
+      
+      <h3>SQL Domain Types</h3>
+      <ul>
+        <li><code>char(n)</code>: Fixed-length character string of length <em>n</em>.</li>
+        <li><code>varchar(n)</code>: Variable-length character string with max length <em>n</em>.</li>
+        <li><code>int</code> / <code>smallint</code>: Machine-dependent integer types.</li>
+        <li><code>numeric(p, d)</code>: Fixed-point number with precision <em>p</em> and <em>d</em> digits right of the decimal point (e.g., <code>numeric(3,1)</code> holds 44.5).</li>
+        <li><code>real</code>, <code>double precision</code>, <code>float(n)</code>: Floating-point types.</li>
+      </ul>
+
+      <h3>Table Creation & Integrity Constraints</h3>
+      <pre><code>create table instructor (
+    ID          char(5),
+    name        varchar(20) not null,
+    dept_name   varchar(20),
+    salary      numeric(8,2),
+    primary key (ID),
+    foreign key (dept_name) references department
+);</code></pre>
+
+      <h3>Schema Updates</h3>
+      <pre><code>alter table instructor add bonus numeric(6,2); -- Attributes start with null
+alter table instructor drop bonus;              -- Dropping columns
+drop table instructor;                          -- Completely removes table & schema</code></pre>
+
+      <div class="quiz-section" id="quiz-1">
+        <div class="quiz-title">Checkpoint Quiz 1</div>
+        <p>What value is assigned to existing tuples for a newly added attribute created via <code>alter table r add A D</code>?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(1, 0, false)">0</button>
+          <button class="quiz-opt" onclick="checkQuiz(1, 1, true)">null</button>
+          <button class="quiz-opt" onclick="checkQuiz(1, 2, false)">An empty string</button>
+        </div>
+        <div class="feedback" id="feedback-1"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-2">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 1 to unlock Basic Queries & Clauses.</p>
+      </div>
+      <h2>2. Basic Query Structure & Select Operations</h2>
+      <p>A typical SQL query follows the <code>select-from-where</code> block:</p>
+      <ul>
+        <li><code>select</code>: Lists attributes desired in the result (relational algebra projection $\Pi$).</li>
+        <li><code>from</code>: Lists relations involved (relational algebra Cartesian product $\times$).</li>
+        <li><code>where</code>: Predicate filters on attributes (relational algebra selection $\sigma$).</li>
+      </ul>
+
+      <h3>Eliminating and Retaining Duplicates</h3>
+      <pre><code>select distinct dept_name from instructor; -- Removes duplicates
+select all dept_name from instructor;      -- Retains duplicates (default)</code></pre>
+
+      <h3>Expressions and Literals</h3>
+      <pre><code>select ID, name, salary / 12 as monthly_salary
+from instructor;</code></pre>
+      
+      <h3>The Where Clause & Pattern Matching</h3>
+      <ul>
+        <li>Logical connectives: <code>and</code>, <code>or</code>, <code>not</code></li>
+        <li>Comparison operators: <code>&lt;, &lt;=, &gt;, &gt;=, =, &lt;&gt;</code></li>
+        <li>String matching with <code>like</code>:
+          <ul>
+            <li><code>%</code> matches any substring (e.g., <code>like '%dar%'</code>).</li>
+            <li><code>_</code> matches any single character (e.g., <code>'___'</code> matches 3 chars).</li>
+            <li>Escape character syntax: <code>like '100 \%' escape '\'</code></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="quiz-section" id="quiz-2">
+        <div class="quiz-title">Checkpoint Quiz 2</div>
+        <p>Which string matching pattern will match any string of <strong>at least</strong> 3 characters?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(2, 0, false)">'___'</button>
+          <button class="quiz-opt" onclick="checkQuiz(2, 1, false)">'%3%'</button>
+          <button class="quiz-opt" onclick="checkQuiz(2, 2, true)">'___%'</button>
+        </div>
+        <div class="feedback" id="feedback-2"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-3">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 2 to unlock Set Operations & Ordering.</p>
+      </div>
+      <h2>3. Ordering, Joins & Set Operations</h2>
+      
+      <h3>Ordering Tuples</h3>
+      <pre><code>select distinct name
+from instructor
+order by dept_name asc, salary desc; -- Ascending is default</code></pre>
+
+      <h3>Renaming and Self Joins</h3>
+      <p>Using correlation names (table aliases) to compare rows within the same relation:</p>
+      <pre><code>-- Find instructors who earn more than some instructor in Comp. Sci.
+select distinct T.name
+from instructor as T, instructor as S
+where T.salary > S.salary and S.dept_name = 'Comp. Sci.';</code></pre>
+
+      <h3>Set Operations: UNION, INTERSECT, EXCEPT</h3>
+      <p>Set operations automatically eliminate duplicates by default. Use <code>all</code> to retain duplicates:</p>
+      <pre><code>-- Courses in Fall 2017 or Spring 2018
+(select course_id from section where sem = 'Fall' and year = 2017)
+union
+(select course_id from section where sem = 'Spring' and year = 2018);
+
+-- Courses in both Fall 2017 and Spring 2018 (retaining duplicate counts)
+(...) intersect all (...);
+
+-- Courses in Fall 2017 but not Spring 2018
+(...) except (...);</code></pre>
+
+      <div class="quiz-section" id="quiz-3">
+        <div class="quiz-title">Checkpoint Quiz 3</div>
+        <p>How do <code>union</code>, <code>intersect</code>, and <code>except</code> handle duplicate tuples by default?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(3, 0, true)">They automatically eliminate duplicates</button>
+          <button class="quiz-opt" onclick="checkQuiz(3, 1, false)">They retain duplicates unless DISTINCT is added</button>
+          <button class="quiz-opt" onclick="checkQuiz(3, 2, false)">They produce a runtime syntax error</button>
+        </div>
+        <div class="feedback" id="feedback-3"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-4">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 3 to unlock Null Values & Three-Valued Logic.</p>
+      </div>
+      <h2>4. Null Values & Three-Valued Logic</h2>
+      <p><code>null</code> represents an unknown value or that a value does not exist.</p>
+      <ul>
+        <li>Any arithmetic expression involving <code>null</code> evaluates to <code>null</code> (e.g., <code>5 + null = null</code>).</li>
+        <li>Comparisons evaluate to <code>unknown</code> (e.g., <code>5 &lt; null</code>, <code>null = null</code>, <code>null &lt;&gt; null</code>).</li>
+        <li>Checks must be explicit using <code>is null</code> or <code>is not null</code>.</li>
+      </ul>
+
+      <h3>Three-Valued Logic Truth Tables</h3>
+      <div class="callout">
+        <ul>
+          <li><strong>AND:</strong> (true and unknown) = <code>unknown</code>, (false and unknown) = <code>false</code>, (unknown and unknown) = <code>unknown</code></li>
+          <li><strong>OR:</strong> (unknown or true) = <code>true</code>, (unknown or false) = <code>unknown</code>, (unknown or unknown) = <code>unknown</code></li>
+          <li><strong>NOT:</strong> not (unknown) = <code>unknown</code></li>
+        </ul>
+        <p>A <code>where</code> clause filter treats <code>unknown</code> results as <strong>false</strong>.</p>
+      </div>
+
+      <div class="quiz-section" id="quiz-4">
+        <div class="quiz-title">Checkpoint Quiz 4</div>
+        <p>What does the Boolean expression <code>(false and unknown)</code> evaluate to?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(4, 0, true)">false</button>
+          <button class="quiz-opt" onclick="checkQuiz(4, 1, false)">unknown</button>
+          <button class="quiz-opt" onclick="checkQuiz(4, 2, false)">null</button>
+        </div>
+        <div class="feedback" id="feedback-4"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-5">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 4 to unlock Aggregation & Grouping.</p>
+      </div>
+      <h2>5. Aggregate Functions, Group By & Having</h2>
+      <p>Aggregate functions operate on multisets of column values: <code>avg</code>, <code>min</code>, <code>max</code>, <code>sum</code>, <code>count</code>.</p>
+      
+      <pre><code>select count(distinct ID)
+from teaches
+where semester = 'Spring' and year = 2018;</code></pre>
+
+      <h3>Group By & Aggregation Rules</h3>
+      <p>Attributes in the <code>select</code> clause outside of aggregate functions <strong>must appear</strong> in the <code>group by</code> list.</p>
+      <pre><code>-- CORRECT:
+select dept_name, avg(salary) as avg_salary
+from instructor
+group by dept_name;
+
+-- ERRONEOUS (ID is not grouped or aggregated):
+select dept_name, ID, avg(salary)
+from instructor
+group by dept_name;</code></pre>
+
+      <h3>Having Clause</h3>
+      <div class="callout">
+        <strong>Where vs Having:</strong> Predicates in the <code>where</code> clause are applied <em>before</em> forming groups. Predicates in the <code>having</code> clause are applied <em>after</em> the formation of groups.
+      </div>
+      <pre><code>select dept_name, avg(salary) as avg_salary
+from instructor
+group by dept_name
+having avg(salary) > 42000;</code></pre>
+
+      <div class="quiz-section" id="quiz-5">
+        <div class="quiz-title">Checkpoint Quiz 5</div>
+        <p>When is the predicate in a <code>having</code> clause applied relative to grouping?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(5, 0, false)">Before rows are formed into groups</button>
+          <button class="quiz-opt" onclick="checkQuiz(5, 1, true)">After the formation of groups</button>
+          <button class="quiz-opt" onclick="checkQuiz(5, 2, false)">Simultaneously with table scans</button>
+        </div>
+        <div class="feedback" id="feedback-5"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-6">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 5 to unlock Nested Subqueries.</p>
+      </div>
+      <h2>6. Nested Subqueries & Set Comparisons</h2>
+      
+      <h3>Set Membership: <code>in</code> & <code>not in</code></h3>
+      <pre><code>select distinct name from instructor
+where name not in ('Mozart', 'Einstein');</code></pre>
+
+      <h3>Set Comparison: <code>some</code> & <code>all</code></h3>
+      <ul>
+        <li><code>> some</code>: Greater than at least one tuple in the set.
+          <ul>
+            <li><code>(= some) &equiv; in</code>, but <code>(&lt;&gt; some) &nequiv; not in</code>.</li>
+          </ul>
+        </li>
+        <li><code>> all</code>: Greater than every single tuple in the set.
+          <ul>
+            <li><code>(&lt;&gt; all) &equiv; not in</code>, but <code>(= all) &nequiv; in</code>.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <pre><code>-- Instructors earning more than all instructors in Biology:
+select name from instructor
+where salary > all (select salary from instructor where dept_name = 'Biology');</code></pre>
+
+      <h3>Empty Sets & Correlated Subqueries: <code>exists</code></h3>
+      <p><code>exists r &hArr; r &ne; &empty;</code> | <code>not exists r &hArr; r = &empty;</code></p>
+      <pre><code>-- Find all students who have taken all courses offered in Biology (X &sube; Y &hArr; X - Y = &empty;)
+select distinct S.ID, S.name
+from student as S
+where not exists (
+    (select course_id from course where dept_name = 'Biology')
+    except
+    (select T.course_id from takes as T where S.ID = T.ID)
+);</code></pre>
+
+      <div class="quiz-section" id="quiz-6">
+        <div class="quiz-title">Checkpoint Quiz 6</div>
+        <p>Which construct is logically equivalent to <code>not in</code>?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(6, 0, false)">&lt;&gt; some</button>
+          <button class="quiz-opt" onclick="checkQuiz(6, 1, true)">&lt;&gt; all</button>
+          <button class="quiz-opt" onclick="checkQuiz(6, 2, false)">= all</button>
+        </div>
+        <div class="feedback" id="feedback-6"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-7">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 6 to unlock Advanced Subqueries & With Clauses.</p>
+      </div>
+      <h2>7. Subqueries in From/Select & With Clause</h2>
+      
+      <h3>Subqueries in the <code>from</code> Clause</h3>
+      <pre><code>select dept_name, avg_salary
+from (
+    select dept_name, avg(salary) as avg_salary
+    from instructor
+    group by dept_name
+)
+where avg_salary > 42000;</code></pre>
+
+      <h3>The <code>with</code> Clause (Temporary Views)</h3>
+      <p>Defines a temporary relation available only to the execution scope of the primary query:</p>
+      <pre><code>with dept_total (dept_name, value) as (
+    select dept_name, sum(salary)
+    from instructor
+    group by dept_name
+),
+dept_total_avg (value) as (
+    select avg(value)
+    from dept_total
+)
+select dept_name
+from dept_total, dept_total_avg
+where dept_total.value > dept_total_avg.value;</code></pre>
+
+      <h3>Scalar Subqueries</h3>
+      <p>Permitted wherever an expression returning a single value is valid. Generates a runtime error if more than one tuple is returned.</p>
+      <pre><code>select dept_name, (
+    select count(*)
+    from instructor
+    where department.dept_name = instructor.dept_name
+) as num_instructors
+from department;</code></pre>
+
+      <div class="quiz-section" id="quiz-7">
+        <div class="quiz-title">Checkpoint Quiz 7</div>
+        <p>What happens at runtime if a scalar subquery in a <code>select</code> clause returns 3 tuples?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(7, 0, false)">It converts the tuples to an array</button>
+          <button class="quiz-opt" onclick="checkQuiz(7, 1, false)">It selects the first tuple value automatically</button>
+          <button class="quiz-opt" onclick="checkQuiz(7, 2, true)">A runtime error is raised</button>
+        </div>
+        <div class="feedback" id="feedback-7"></div>
+      </div>
+    </section>
+
+    <section class="module-card locked" id="module-8">
+      <div class="lock-overlay">
+        <div class="lock-icon">&#128274;</div>
+        <h3>Module Locked</h3>
+        <p>Complete Checkpoint Quiz 7 to unlock Database Modification.</p>
+      </div>
+      <h2>8. Database Modifications (Insert, Delete, Update)</h2>
+      
+      <h3>Deletions</h3>
+      <pre><code>-- Delete instructors earning less than average:
+-- SQL computes avg(salary) first before executing any deletion
+delete from instructor
+where salary < (select avg(salary) from instructor);</code></pre>
+
+      <h3>Insertions with Queries</h3>
+      <pre><code>insert into instructor
+select ID, name, dept_name, 18000
+from student
+where dept_name = 'Music' and tot_cred > 144;</code></pre>
+
+      <h3>Updates & Case Expressions</h3>
+      <pre><code>-- Conditional salary update using CASE statement
+update instructor
+set salary = case
+    when salary <= 100000 then salary * 1.05
+    else salary * 1.03
+end;</code></pre>
+
+      <h3>Updates with Scalar Subqueries</h3>
+      <pre><code>update student S
+set tot_cred = case
+    when (select sum(credits) from takes natural join course where takes.ID = S.ID and grade <> 'F' and grade is not null) is not null
+    then (select sum(credits) from takes natural join course where takes.ID = S.ID and grade <> 'F' and grade is not null)
+    else 0
+end;</code></pre>
+
+      <div class="callout" style="border-color: var(--success); background: rgba(46, 160, 67, 0.1);">
+        <strong>Course Complete!</strong> You have successfully covered all the modules and concepts from Chapter 3: Introduction to SQL.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const totalModules = 8;
+    let unlocked = 1;
+
+    function updateProgress() {
+      const percentage = (unlocked / totalModules) * 100;
+      document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    function checkQuiz(quizNum, selectedIdx, isCorrect) {
+      const feedback = document.getElementById(`feedback-${quizNum}`);
+      const nextModuleId = `module-${quizNum + 1}`;
+      
+      if (isCorrect) {
+        feedback.style.color = "var(--success)";
+        feedback.innerHTML = "&#10004; Correct! Next section unlocked.";
+        
+        const nextModule = document.getElementById(nextModuleId);
+        if (nextModule && nextModule.classList.contains('locked')) {
+          nextModule.classList.remove('locked');
+          unlocked++;
+          updateProgress();
+          
+          setTimeout(() => {
+            nextModule.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 350);
+        }
+      } else {
+        feedback.style.color = "var(--danger)";
+        feedback.innerHTML = "&#10008; Incorrect. Review the notes above and try again.";
+      }
+    }
+
+    updateProgress();
+  </script>
+</body>
+</html>
